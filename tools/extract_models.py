@@ -75,14 +75,33 @@ def read_model(path):
     return folder + root, assign
 
 
+INI_FOLDERS = ("aircraft", "ammunition", "land_units", "scenery", "biologic", "vessels")
+PREFAB_FOLDERS = (
+    "aircraft",
+    "weapons",
+    "ground objects",
+    "scenery",
+    "terrain",
+    "environment",
+    "autogen",
+    "ships",
+    "cars",
+    "characters",
+    "prefabs",
+    "staging",
+    "sensors",
+    "misc",
+)
+
+
 def model_keys(match):
     grouped = {}
-    for folder in ("vessels", "aircraft", "land_units"):
+    for folder in INI_FOLDERS:
         d = SRC / folder
         if not d.exists():
             continue
-        for p in d.glob("*.ini"):
-            if p.name.endswith("_variants.ini"):
+        for p in d.rglob("*.ini"):
+            if p.name.endswith(("_variants.ini", "_squadrons.ini")):
                 continue
             key, assign = read_model(p)
             if not key:
@@ -328,7 +347,7 @@ def material_look(mat):
     return color, png
 
 
-def mesh_prims(mesh, mat, world):
+def mesh_prims(mesh, mat_fn, world):
     handler = MeshHandler(mesh)
     handler.process()
     if not handler.m_Vertices:
@@ -336,11 +355,11 @@ def mesh_prims(mesh, mat, world):
     verts = handler.m_Vertices
     normals = handler.m_Normals
     uvs = handler.m_UV0
-    color, png = mat
     prims = []
     for si, tris in enumerate(handler.get_triangles()):
         if not tris:
             continue
+        color, png = mat_fn(si) if callable(mat_fn) else mat_fn
         # unique verts used by this submesh, Unity LH -> glTF RH (negate X) and reverse winding
         remap = {}
         pos, nrm, uv, idx = [], [], [], []
@@ -363,6 +382,19 @@ def mesh_prims(mesh, mat, world):
     return prims
 
 
+_MAT_CACHE = {}
+
+
+def cached_material_look(mat):
+    if mat is None:
+        return (0.75, 0.78, 0.8, 1.0), None
+    reader = getattr(mat, "object_reader", None)
+    key = (id(reader.assets_file), reader.path_id) if reader is not None else id(mat)
+    if key not in _MAT_CACHE:
+        _MAT_CACHE[key] = material_look(mat)
+    return _MAT_CACHE[key]
+
+
 def export_gameobject(go, dest, assign, lookup):
     glb = Glb()
     looks = {}
@@ -376,7 +408,7 @@ def export_gameobject(go, dest, assign, lookup):
             material = parse_pptr(hit[1]) if hit else None
             if material is None:
                 print("  no material", path)
-            looks[path] = material_look(material)
+            looks[path] = cached_material_look(material)
         return looks[path]
 
     def walk(transform, parent, honor_active):
@@ -391,9 +423,9 @@ def export_gameobject(go, dest, assign, lookup):
             return
         if honor_active and not go.m_IsActive:
             return
-        # Damage and lower LOD meshes are separate objects and would z-fight the intact hull.
+        # Damage, collider, and lower LOD meshes are separate objects and would z-fight the intact hull.
         gname = (go.m_Name or "").lower()
-        if "_lod" in gname or gname.endswith("_d") or "_d_" in gname:
+        if "_lod" in gname or gname.endswith(("_d", "_coll")) or "_d_" in gname or "_coll_" in gname or "collider" in gname:
             return
         renderer = None
         mesh = None
@@ -408,11 +440,21 @@ def export_gameobject(go, dest, assign, lookup):
         if mesh is not None and renderer is not None:
             looked = look(mesh.m_Name)
             if looked is not None:
-                try:
-                    for prim in mesh_prims(mesh, looked, world):
-                        glb.add_prim(*prim)
-                except Exception as e:
-                    print("  mesh skip", getattr(mesh, "m_Name", "?"), e)
+                mat_fn = looked
+            else:
+                mats = getattr(renderer, "m_Materials", None) or []
+
+                def mat_fn(si, _mats=mats):
+                    if _mats:
+                        mp = _mats[min(si, len(_mats) - 1)]
+                        return cached_material_look(parse_pptr(mp))
+                    return (0.75, 0.78, 0.8, 1.0), None
+
+            try:
+                for prim in mesh_prims(mesh, mat_fn, world):
+                    glb.add_prim(*prim)
+            except Exception as e:
+                print("  mesh skip", getattr(mesh, "m_Name", "?"), e)
         for child in transform.m_Children or []:
             ct = parse_pptr(child)
             if ct is not None:
@@ -448,10 +490,12 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--keys-only", action="store_true")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--all-prefabs", action="store_true", help="Also extract all GameObject prefabs from ResourceManager")
+    ap.add_argument("--folders", nargs="*", default=[], help="Filter ResourceManager prefab top-level folders")
     args = ap.parse_args()
     keys = model_keys(args.match)
-    print(f"{len(keys)} resource keys", flush=True)
-    if args.keys_only:
+    print(f"{len(keys)} INI resource keys", flush=True)
+    if args.keys_only and not args.all_prefabs:
         for k, (stem, assign) in list(keys.items())[:30]:
             print(stem, len(assign), "->", k)
         return
@@ -477,6 +521,30 @@ def main():
             norm = path.replace("\\", "/").lstrip("/")
             lookup.setdefault(norm.lower(), (norm, pptr))
     print(f"resource paths {len(lookup)}", flush=True)
+    if args.all_prefabs:
+        wanted = tuple(f.lower() for f in (args.folders or PREFAB_FOLDERS))
+        existing_low = {k.lower() for k in keys}
+        added = 0
+        for folder in wanted:
+            prefix = folder + "/"
+            for low, (norm, pptr) in sorted(lookup.items()):
+                if not low.startswith(prefix) or low in existing_low:
+                    continue
+                if args.match and not any(m.lower() in low for m in args.match):
+                    continue
+                try:
+                    if pptr.deref().type.name != "GameObject":
+                        continue
+                except Exception:
+                    continue
+                keys[norm] = (norm.rsplit("/", 1)[-1], {})
+                existing_low.add(low)
+                added += 1
+        print(f"added {added} extra ResourceManager prefabs (total {len(keys)})", flush=True)
+    if args.keys_only:
+        for k, (stem, assign) in list(keys.items())[:30]:
+            print(stem, len(assign), "->", k)
+        return
     done = 0
     index_path = OUT / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
@@ -485,8 +553,7 @@ def main():
             break
         dest = OUT / safe_file(key)
         if dest.exists() and dest.stat().st_size > 0 and not args.force:
-            print("keep", dest.name, flush=True)
-            index[key] = {"file": dest.name, "source": stem}
+            index[key] = {"file": dest.name, "source": stem, "bytes": dest.stat().st_size}
             done += 1
             continue
         hit = lookup.get(key.lower())
@@ -511,8 +578,10 @@ def main():
             continue
         print(f"  {dest.name} {dest.stat().st_size/1e6:.1f} MB  {nprim} parts", flush=True)
         index[key] = {"file": dest.name, "source": stem, "bytes": dest.stat().st_size}
-        index_path.write_text(json.dumps(index), encoding="utf-8")
         done += 1
+        if done % 50 == 0:
+            index_path.write_text(json.dumps(index), encoding="utf-8")
+    index_path.write_text(json.dumps(index), encoding="utf-8")
     print("exported", done, flush=True)
 
 
