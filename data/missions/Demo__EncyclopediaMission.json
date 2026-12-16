@@ -1,0 +1,1 @@
+{"General":{"Type":"Scenario","Hidden":"True"},"Environment":{"Date":"1985,5,9","Time":"7,30","SeaState":"4","Clouds":"Clear","MapCenterLatitude":"31.93","MapCenterLongitude":"26.54","MapInitialZoom":"10"},"Mission":{"MuseumMission":"True","NumberOfPlayerVessels":"1"},"PlayerVessel1":{"Type":"Random","VariantReference":"Random","Heading":"90"}}

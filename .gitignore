@@ -1,6 +1,7 @@
-# Derived from the user's own licensed copy of the game — never commit or redistribute.
-/data/
+# Derived from the user's own licensed copy of the game.
 /assets_extracted/
+/dist/
 /tools/_py/
 /tools/_ilspy_types.txt
+**/__pycache__/
 node_modules/

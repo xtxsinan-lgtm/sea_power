@@ -1,0 +1,9 @@
+{
+  "name": "sea-power-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build_pages.mjs",
+    "test": "node --test src/tests/sim.test.mjs"
+  }
+}
