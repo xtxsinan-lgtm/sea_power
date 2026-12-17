@@ -1,0 +1,160 @@
+{
+  "default_profile": "naval_sim",
+  "entries": [
+    {
+      "asset_id": "aircraft/usn/a6e_intruder",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/aircraft__usn_a-6e__usn_a-6e.glb",
+      "sha256": "c256ad28b2377b3fdcde2e383ed886c3470793d6d6fba3f79ac6ddbe2a0b2316",
+      "slot": "aircraft/usn_a-6e/usn_a-6e",
+      "web_used": true
+    },
+    {
+      "asset_id": "aircraft/usn/e2c_hawkeye",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/aircraft__usn_e-2c__usn_e-2c.glb",
+      "sha256": "3fa452bcd90f3715033528f73f1a287c5c1f6807b575a9742848357c72a0c8f7",
+      "slot": "aircraft/usn_e-2c/usn_e-2c",
+      "web_used": true
+    },
+    {
+      "asset_id": "aircraft/usn/f14d_tomcat",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/aircraft__usn_f-14a__usn_f-14a.glb",
+      "sha256": "2b25ee1c45fe8eb855981cb58c91de6a2d77192f88e727243057afdf3e401b99",
+      "slot": "aircraft/usn_f-14a/usn_f-14a",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/plan/type_037_hainan",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__plan_k_type_037__plan_k_type_037.glb",
+      "sha256": "297493f95e12fb51b6bbb2b107e6f48c5ac5cfcfcf58e722ca760aa6ff2ba01f",
+      "slot": "ships/plan_k_type_037/plan_k_type_037",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/plan/type_010_minesweeper",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__plan_msc_type_010__plan_msc_type_010.glb",
+      "sha256": "5e60b68ff6f8bd82ea9a6b3404d49a0299dc276c4faed2f5871c795f2bfe628a",
+      "slot": "ships/plan_msc_type_010/plan_msc_type_010",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/usn/cg_leahy",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__usn_cg_leahy__usn_cg_leahy.glb",
+      "sha256": "854be6b0a26a24c6659ed012ebeb8bd7a30f49036f396826ba06ac29d204573e",
+      "slot": "ships/usn_cg_leahy/usn_cg_leahy",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/usn/cg_ticonderoga",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__usn_cg_ticonderoga__usn_cg_ticonderoga.glb",
+      "sha256": "34753ae733ae1df62b8bebe43f4583af518d11fdbe8129300ee96d66371c333c",
+      "slot": "ships/usn_cg_ticonderoga/usn_cg_ticonderoga",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/usn/cv_forrestal",
+      "profile": "showcase_detail",
+      "rel_url": "ref_dev/ships__usn_cv_forrestal_75__usn_cv_forrestal_75.glb",
+      "sha256": "f35c5027e8666025bd1ae68e41313490bf352a5f3f6295db89c4d12825bd9225",
+      "slot": "ships/usn_cv_forrestal_75/usn_cv_forrestal_75",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/usn/dd_spruance",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__usn_dd_spruance__usn_dd_spruance.glb",
+      "sha256": "46bdd1ac84c9837b1dbfefd31c4db70dc8a587fb2fb6320a8c51a4386bc97a2a",
+      "slot": "ships/usn_dd_spruance/usn_dd_spruance",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/usn/ff_knox",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__usn_ff_knox__usn_ff_knox.glb",
+      "sha256": "9d16d6b99be482ac801d27a6f3dc2de79d1e964d77d0b69fe6d11f8ab8bd34fa",
+      "slot": "ships/usn_ff_knox/usn_ff_knox",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/usn/ffg_perry",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__usn_ffg_oliver_hazard_perry_shorthull__usn_ffg_oliver_hazard_perry_shorthull.glb",
+      "sha256": "98499b2fc0acc95e399008b1b6fb66c137897c2624a012f0fbb6271a59857c17",
+      "slot": "ships/usn_ffg_oliver_hazard_perry_shorthull/usn_ffg_oliver_hazard_perry_shorthull",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/usn/lha_tarawa",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__usn_lha_tarawa__usn_lha_tarawa.glb",
+      "sha256": "df4dbbfec10b9167cfc2ff277191d58db3db0d65a6aaf18a5404866a6da4b0e4",
+      "slot": "ships/usn_lha_tarawa/usn_lha_tarawa",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/usn/septar_qst35",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__usn_septar_qst-35__usn_septar_qst-35.glb",
+      "sha256": "69881f759caf5838d132c51a6962642544f1c0d7a75fd96e8961266543823ba4",
+      "slot": "ships/usn_septar_qst-35/usn_septar_qst-35",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/wp/bpk_kashin",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__wp_bpk_kashin__wp_bpk_kashin.glb",
+      "sha256": "9e9579c0e5d45b3d31f915d912ef43dbc26f05235fdff275d767dee5e1a83b61",
+      "slot": "ships/wp_bpk_kashin/wp_bpk_kashin",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/wp/mrk_nanuchka",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__wp_mrk_nanuchka__wp_mrk_nanuchka.glb",
+      "sha256": "a6c9829697cff4564f324ed8fb06584160e7553c2cab56123accd4f5e29c90d3",
+      "slot": "ships/wp_mrk_nanuchka/wp_mrk_nanuchka",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/wp/ptg_osa1",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__wp_ptg_osa1__wp_ptg_osa1.glb",
+      "sha256": "48da9776a7cc84db66f5b337a56130e3f2363fc1eaf4be138fa2d32af9577ff0",
+      "slot": "ships/wp_ptg_osa1/wp_ptg_osa1",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/wp/rkr_kirov",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__wp_rkr_kirov__wp_rkr_kirov.glb",
+      "sha256": "75ea07411e9e80133159b96f2b79241bd3d3381215b0b41932cff37a0f61001f",
+      "slot": "ships/wp_rkr_kirov/wp_rkr_kirov",
+      "web_used": true
+    },
+    {
+      "asset_id": "ship/wp/skr_krivak2",
+      "profile": "naval_sim",
+      "rel_url": "ref_dev/ships__wp_skr_krivak2__wp_skr_krivak2.glb",
+      "sha256": "fc5f1c28cb22fbf74c105c18dbd4c7e54cdd8c744f526688353528ad87cd982b",
+      "slot": "ships/wp_skr_krivak2/wp_skr_krivak2",
+      "web_used": true
+    }
+  ],
+  "manifest_format": "sea_power_v1",
+  "mount_dir": "data/models_hub",
+  "repo": "sea_power",
+  "schema": "g3d/lock@1",
+  "web_delivery": {
+    "mode": "pages_first_overflow_r2",
+    "pages_max_files": 400,
+    "pages_max_single_mb": 20.0,
+    "pages_max_total_mb": 150.0,
+    "r2_prefix": "3d"
+  }
+}

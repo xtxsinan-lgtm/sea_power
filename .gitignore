@@ -1,5 +1,6 @@
 # Derived from the user's own licensed copy of the game.
 /assets_extracted/
+/data/models_hub/
 /dist/
 /tools/_py/
 /tools/_ilspy_types.txt
