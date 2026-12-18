@@ -62,8 +62,30 @@ def main() -> int:
     ap.add_argument("--mode", default="pages_first_overflow_r2")
     ap.add_argument("--dist", type=Path, default=DIST)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--publish", action="store_true", help="Direct-upload built dist/ via `g3d.py pages-deploy`")
+    ap.add_argument("--pages-project", default="sea-power")
+    ap.add_argument("--branch", default="main")
     args = ap.parse_args()
-    return build_dist(mode=args.mode, dist_dir=args.dist, dry_run=args.dry_run)
+    rc = build_dist(mode=args.mode, dist_dir=args.dist, dry_run=args.dry_run)
+    if rc != 0 or not args.publish:
+        return rc
+    hub_dir = Path(os.environ.get("G3D_HUB_DIR", str(ROOT.parent / "3d_assets"))).expanduser()
+    cmd = [
+        sys.executable,
+        str(hub_dir / "g3d.py"),
+        "pages-deploy",
+        "--dist",
+        str(args.dist.resolve()),
+        "--project",
+        args.pages_project,
+        "--branch",
+        args.branch,
+        "--repo",
+        str(ROOT),
+    ]
+    if args.dry_run:
+        cmd.append("--dry-run")
+    return subprocess.run(cmd, cwd=ROOT, check=False).returncode
 
 
 if __name__ == "__main__":
