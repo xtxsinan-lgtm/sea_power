@@ -7,6 +7,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const loader = new GLTFLoader();
+loader.setCrossOrigin('anonymous');
 const cache = new Map();
 let hubManifestPromise = null;
 
@@ -24,6 +25,7 @@ const MODEL_ALIASES = {
 };
 
 function normalizeKey(key) {
+  if (typeof key !== 'string') return '';
   const norm = key.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
   return MODEL_ALIASES[norm] || norm;
 }
@@ -42,26 +44,52 @@ function loadHubManifest() {
   return hubManifestPromise;
 }
 
+function isStrippedChannel(manifest) {
+  return manifest?.channel === 'web_iter' || manifest?.channel === 'steam_release';
+}
+
 /** Resolve per-entry URL from hub manifest (relative Pages inline or absolute R2 HTTPS URL). */
 export async function resolveModelUrl(key) {
   const target = normalizeKey(key);
+  if (!target) return null;
   const manifest = await loadHubManifest();
   const entry = manifest?.models?.[target];
   if (entry && typeof entry.url === 'string' && entry.url.length > 0) {
     if (/^https?:\/\//i.test(entry.url)) return entry.url;
-    return 'data/models_hub/' + entry.url.replace(/^\/+/, '');
+    return 'data/models_hub/' + entry.url.replace(/^(?:\.\/|\/)+/, '');
   }
+  // Pages dist (web_iter) and Steam offline bundles strip raw data/models/; return null to fall back cleanly.
+  if (isStrippedChannel(manifest)) return null;
   return modelFile(key);
 }
 
 /** @returns {Promise<import('three').Object3D|null>} a template to clone */
 export function loadModelTemplate(key) {
-  if (!key) return Promise.resolve(null);
-  if (cache.has(key)) return cache.get(key);
-  const p = resolveModelUrl(key)
-    .then((url) => loader.loadAsync(url))
-    .then((g) => g.scene)
-    .catch(() => null);
-  cache.set(key, p);
+  const target = normalizeKey(key);
+  if (!target) return Promise.resolve(null);
+  if (cache.has(target)) return cache.get(target);
+  const p = (async () => {
+    const url = await resolveModelUrl(target);
+    if (!url) return null;
+    try {
+      const gltf = await loader.loadAsync(url);
+      return gltf.scene;
+    } catch {
+      const fallback = modelFile(target);
+      if (url !== fallback) {
+        const manifest = await loadHubManifest();
+        if (!isStrippedChannel(manifest)) {
+          try {
+            const gltf = await loader.loadAsync(fallback);
+            return gltf.scene;
+          } catch {
+            return null;
+          }
+        }
+      }
+      return null;
+    }
+  })();
+  cache.set(target, p);
   return p;
 }

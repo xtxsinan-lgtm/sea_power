@@ -15,13 +15,28 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
 
-def build_dist(*, mode: str = "pages_first_overflow_r2", dry_run: bool = False) -> int:
-    if DIST.exists():
-        shutil.rmtree(DIST)
-    DIST.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / "index.html", DIST / "index.html")
-    shutil.copytree(ROOT / "src", DIST / "src")
-    shutil.copytree(ROOT / "vendor", DIST / "vendor")
+def build_dist(*, mode: str = "pages_first_overflow_r2", dist_dir: Path = DIST, dry_run: bool = False) -> int:
+    hub_dir = Path(os.environ.get("G3D_HUB_DIR", str(ROOT.parent / "3d_assets"))).expanduser()
+    g3d_cli = hub_dir / "g3d.py"
+    if not g3d_cli.is_file():
+        raise SystemExit(f"ERROR: 3d_assets CLI not found at {g3d_cli}")
+
+    dist_dir = dist_dir.resolve()
+    cmd = [sys.executable, str(g3d_cli), "deploy-web", "--repo", str(ROOT), "--dist", str(dist_dir), "--mode", mode]
+    if dry_run:
+        for req in ("index.html", "src", "vendor", "data"):
+            if not (ROOT / req).exists():
+                raise SystemExit(f"ERROR: missing required source path: {ROOT / req}")
+        print(f"[DRY-RUN] Would stage index.html, src/, vendor/, data/ (excluding data/models, data/models_hub) -> {dist_dir}")
+        cmd.append("--dry-run")
+        return subprocess.run(cmd, check=False).returncode
+
+    if dist_dir.exists():
+        shutil.rmtree(dist_dir)
+    dist_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "index.html", dist_dir / "index.html")
+    shutil.copytree(ROOT / "src", dist_dir / "src")
+    shutil.copytree(ROOT / "vendor", dist_dir / "vendor")
 
     def _ignore_models(directory: str, names: list[str]) -> set[str]:
         rel = Path(directory).resolve().relative_to(ROOT.resolve()).as_posix()
@@ -29,24 +44,26 @@ def build_dist(*, mode: str = "pages_first_overflow_r2", dry_run: bool = False) 
             return {"models", "models_hub"} & set(names)
         return set()
 
-    shutil.copytree(ROOT / "data", DIST / "data", ignore=_ignore_models)
+    shutil.copytree(ROOT / "data", dist_dir / "data", ignore=_ignore_models)
 
-    hub_dir = Path(os.environ.get("G3D_HUB_DIR", str(ROOT.parent / "3d_assets"))).expanduser()
-    g3d_cli = hub_dir / "g3d.py"
-    if not g3d_cli.is_file():
-        raise SystemExit(f"ERROR: 3d_assets CLI not found at {g3d_cli}")
-    cmd = [sys.executable, str(g3d_cli), "deploy-web", "--repo", str(ROOT), "--dist", str(DIST), "--mode", mode]
-    if dry_run:
-        cmd.append("--dry-run")
-    return subprocess.run(cmd, check=False).returncode
+    rc = subprocess.run(cmd, check=False).returncode
+    if rc != 0:
+        return rc
+    if (dist_dir / "data" / "models").exists():
+        raise SystemExit(f"ERROR: raw data/models/ leaked into {dist_dir}")
+    manifest_path = dist_dir / "data" / "models_hub" / "manifest.json"
+    if not manifest_path.is_file():
+        raise SystemExit(f"ERROR: missing hub manifest at {manifest_path}")
+    return 0
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", default="pages_first_overflow_r2")
+    ap.add_argument("--dist", type=Path, default=DIST)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    return build_dist(mode=args.mode, dry_run=args.dry_run)
+    return build_dist(mode=args.mode, dist_dir=args.dist, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":

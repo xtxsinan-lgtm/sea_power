@@ -2,6 +2,7 @@
 /assets_extracted/
 /data/models_hub/
 /dist/
+/dist_steam/
 /tools/_py/
 /tools/_ilspy_types.txt
 **/__pycache__/
